@@ -92,8 +92,19 @@ body.role-manager .stat b{color:#f2d06b}
       <input id="name" autocomplete="name" placeholder="اكتب اسمك">
       <label for="phone">رقم هاتفك</label>
       <input id="phone" inputmode="tel" autocomplete="tel" placeholder="9xxxxxxx" dir="ltr" style="text-align:right">
+      <label for="customerPin">رمز الزبون</label>
+      <input id="customerPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" dir="ltr">
       <button id="joinBtn">أنشئ بطاقتي</button>
       <div class="msg" id="joinMsg"></div>
+    </section>
+
+    <section id="customerLogin" class="panel hidden">
+      <h2>افتح بطاقتك ☕</h2>
+      <p>حط رمز الزبون عشان تفتح بطاقتك.</p>
+      <label for="customerUnlockPin">رمز الزبون</label>
+      <input id="customerUnlockPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" dir="ltr">
+      <button id="customerUnlockBtn">فتح البطاقة</button>
+      <div class="msg" id="customerLoginMsg"></div>
     </section>
 
     <section id="cardBox" class="hidden">
@@ -196,6 +207,7 @@ const OLD_KEY="cafe-loyalty-card-v1";
 // بصمتا رمز الموظف ورمز المدير (SHA-256) منفصلتان — الرمزان نفسيهما ما هما مكتوبين في الصفحة
 const STAFF_HASH="da2ab409e3aba646903b562a3345e2f8fff81667aaba3879a1155c38612e7ac9";
 const MANAGER_HASH="9cfc3099e52f8b317373c57ee166e11408ab50fcf301294081bbac6ea50aa2b8";
+const CUSTOMER_HASH="9044dbdfbccb83e4d41c88edca6319e2a060431ebcea2b51d37666161ce1169f";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const todayStr=()=>new Date().toLocaleDateString("ar-OM");
@@ -252,9 +264,11 @@ const fmtDate=iso=>{try{return new Date(iso).toLocaleDateString("ar-OM")}catch(e
 /* ===== الزبون ===== */
 function renderCustomer(){
   const card=me();
+  const authed=sessionStorage.getItem("cafe-customer-auth")==="1";
   $("join").classList.toggle("hidden",!!card);
-  $("cardBox").classList.toggle("hidden",!card);
-  if(!card)return;
+  $("customerLogin").classList.toggle("hidden",!card||authed);
+  $("cardBox").classList.toggle("hidden",!card||!authed);
+  if(!card||!authed)return;
   $("memberLine").textContent=card.name+" • عضوية "+card.member+" • الكرت رقم "+(card.cards||1);
   $("stamps").innerHTML=Array.from({length:6},(_,i)=>'<div class="stamp'+(i<card.stamps?" on":"")+'">☕</div>').join("");
   const left=6-card.stamps;
@@ -269,10 +283,20 @@ function renderCustomer(){
   $("historyEmpty").classList.toggle("hidden",h.length>0);
   $("history").innerHTML=h.slice().reverse().map(x=>"<li><span>"+esc(x.label)+"</span><span>"+esc(x.when)+"</span></li>").join("");
 }
-$("joinBtn").onclick=()=>{
+$("customerUnlockBtn").onclick=async()=>{
+  const r=await checkPinValue($("customerUnlockPin").value,CUSTOMER_HASH);$("customerUnlockPin").value="";
+  if(r==="locked"){$("customerLoginMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return}
+  if(!r){$("customerLoginMsg").textContent="الرمز غلط ❌";return}
+  sessionStorage.setItem("cafe-customer-auth","1");
+  renderCustomer();
+};
+$("joinBtn").onclick=async()=>{
   const name=$("name").value.trim(),phone=$("phone").value.replace(/\D/g,"");
   if(name.length<2){$("joinMsg").textContent="اكتب اسمك أولًا";return}
   if(phone.length<8){$("joinMsg").textContent="اكتب رقم هاتف صحيح";return}
+  const r=await checkPinValue($("customerPin").value,CUSTOMER_HASH);$("customerPin").value="";
+  if(r==="locked"){$("joinMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return}
+  if(!r){$("joinMsg").textContent="رمز الزبون غلط ❌";return}
   let c=reg.customers.find(x=>x.phone===phone);
   if(!c){
     c={name,phone,member:"C-"+phone.slice(-4),stamps:0,cards:1,totalStamps:0,rewards:0,joined:nowISO(),lastActive:nowISO(),history:[]};
@@ -280,6 +304,7 @@ $("joinBtn").onclick=()=>{
   }else{c.name=name;c.lastActive=nowISO()}
   saveReg();
   localStorage.setItem(CUR_KEY,phone);
+  sessionStorage.setItem("cafe-customer-auth","1");
   renderCustomer();
 };
 $("stampBtn").onclick=async()=>{
