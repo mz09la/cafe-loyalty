@@ -13,9 +13,8 @@
 :root{--green:#12383D;--cream:#F2E7D3;--brown:#A66A4E;--white:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Cairo,system-ui,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#1b4a50 0%,var(--green) 55%,#0c282c 100%);color:var(--cream);min-height:100dvh}
-.wrap{max-width:480px;margin:0 auto;padding:28px 18px 48px}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
 .brand{text-align:center;margin:10px 0 22px}
-.cup{font-size:52px;line-height:1}
 .brand h1{margin:8px 0 2px;font-size:30px;font-weight:900;color:var(--cream)}
 .brand p{margin:0;color:#cdbfa5;font-weight:600}
 .brand .mora{font-family:Georgia,'Times New Roman',serif;font-size:56px;font-weight:900;line-height:1;color:var(--cream);letter-spacing:.5px}
@@ -40,6 +39,7 @@ input::placeholder{color:#9db3ae}
 button{width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:var(--brown);color:#fff;font-family:inherit;font-size:17px;font-weight:900;cursor:pointer;transition:transform .15s,opacity .15s}
 button:active{transform:scale(.98)}
 button.ghost{background:transparent;border:1.5px solid rgba(242,231,211,.35);color:var(--cream)}
+button.small{width:auto;margin-top:0;padding:9px 16px;font-size:15px;border-radius:11px;white-space:nowrap}
 .msg{min-height:24px;text-align:center;font-weight:800;margin-top:12px;color:#ffd9a8}
 .history{list-style:none;margin:0;padding:0}
 .history li{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(242,231,211,.14);font-weight:700;color:#e6dbc4}
@@ -48,75 +48,188 @@ button.ghost{background:transparent;border:1.5px solid rgba(242,231,211,.35);col
 .foot{text-align:center;color:#8fa8a2;font-weight:600;margin-top:22px;font-size:14px;line-height:1.8}
 .hidden{display:none!important}
 .pin{letter-spacing:8px;text-align:center;font-size:24px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.stat{background:rgba(0,0,0,.22);border:1px solid rgba(242,231,211,.16);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:28px;font-weight:900;color:#fff}
+.stat span{font-weight:700;color:#d8cbb0;font-size:14px}
+.person{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;border-bottom:1px solid rgba(242,231,211,.14)}
+.person:last-child{border-bottom:0}
+.person .who{font-weight:900;color:#fff}
+.person .meta{font-weight:600;color:#d8cbb0;font-size:14px;line-height:1.7}
+.badge{display:inline-block;background:rgba(166,106,78,.25);border:1px solid rgba(166,106,78,.6);color:#ffd9a8;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><div class="mora" dir="ltr">Mora</div><div class="cafe-word" dir="ltr">Cafe</div><h1>بطاقة الولاء</h1><p>اجمع ٦ أختام واحصل على قهوة مجانية</p></div>
+  <div class="brand"><div class="mora" dir="ltr">Mora</div><div class="cafe-word" dir="ltr">Cafe</div><h1 id="pageTitle">بطاقة الولاء</h1><p id="pageSub">اجمع ٦ أختام واحصل على قهوة مجانية</p></div>
 
-  <section id="join" class="panel hidden">
-    <h2>أهلًا فيك 👋</h2>
-    <p>سجّل اسمك ورقم هاتفك وبتطلع بطاقتك على طول، وأختامك تبدأ من صفر.</p>
-    <label for="name">اسمك</label>
-    <input id="name" autocomplete="name" placeholder="اكتب اسمك">
-    <label for="phone">رقم هاتفك</label>
-    <input id="phone" inputmode="tel" autocomplete="tel" placeholder="9xxxxxxx" dir="ltr" style="text-align:right">
-    <button id="joinBtn">أنشئ بطاقتي</button>
-    <div class="msg" id="joinMsg"></div>
-  </section>
+  <!-- ===== بطاقة الزبون ===== -->
+  <div id="viewCustomer" class="hidden">
+    <section id="join" class="panel hidden">
+      <h2>أهلًا فيك 👋</h2>
+      <p>سجّل اسمك ورقم هاتفك وبتطلع بطاقتك على طول، وأختامك تبدأ من صفر.</p>
+      <label for="name">اسمك</label>
+      <input id="name" autocomplete="name" placeholder="اكتب اسمك">
+      <label for="phone">رقم هاتفك</label>
+      <input id="phone" inputmode="tel" autocomplete="tel" placeholder="9xxxxxxx" dir="ltr" style="text-align:right">
+      <button id="joinBtn">أنشئ بطاقتي</button>
+      <div class="msg" id="joinMsg"></div>
+    </section>
 
-  <section id="cardBox" class="hidden">
-    <div class="card">
-      <div class="cafe"><span dir="ltr">Mora Cafe</span> ☕ بطاقة الولاء</div>
-      <div class="member" id="memberLine"></div>
-      <div class="stamps" id="stamps"></div>
-      <div class="remain" id="remain"></div>
-      <div class="reward">المكافأة عند إكمال البطاقة: قهوة مجانًا 🎁</div>
-      <div class="done hidden" id="doneBox">🎉 مبروك! بطاقتك مكتملة ومكافأتك جاهزة عند الكاونتر</div>
-    </div>
+    <section id="cardBox" class="hidden">
+      <div class="card">
+        <div class="cafe"><span dir="ltr">Mora Cafe</span> ☕ بطاقة الولاء</div>
+        <div class="member" id="memberLine"></div>
+        <div class="stamps" id="stamps"></div>
+        <div class="remain" id="remain"></div>
+        <div class="reward">المكافأة عند إكمال البطاقة: قهوة مجانًا 🎁</div>
+        <div class="done hidden" id="doneBox">🎉 مبروك! بطاقتك مكتملة ومكافأتك جاهزة عند الكاونتر</div>
+      </div>
 
-    <div class="panel">
-      <h2>عند الكاونتر</h2>
-      <p>عطِ الموظف جوالك، وهو يحط رمز الموظف عشان يسويلك الختم. أنت ما تقدر تضيف ختم بنفسك.</p>
-      <label for="pin">رمز الموظف</label>
-      <input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" dir="ltr">
-      <button id="stampBtn">إضافة ختم</button>
-      <button id="redeemBtn" class="ghost hidden">استبدال المكافأة وبدء بطاقة جديدة</button>
-      <div class="msg" id="pinMsg"></div>
-    </div>
+      <div class="panel">
+        <h2>عند الكاونتر</h2>
+        <p>عطِ الموظف جوالك، وهو يحط رمز الموظف عشان يسويلك الختم. أنت ما تقدر تضيف ختم بنفسك.</p>
+        <label for="pin">رمز الموظف</label>
+        <input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" dir="ltr">
+        <button id="stampBtn">إضافة ختم</button>
+        <button id="redeemBtn" class="ghost hidden">استبدال المكافأة وبدء بطاقة جديدة</button>
+        <div class="msg" id="pinMsg"></div>
+      </div>
 
-    <div class="panel">
-      <h2>سجل أختامي</h2>
-      <ul class="history" id="history"></ul>
-      <div class="empty" id="historyEmpty">ما عندك أختام بعد — أول قهوة تبدأ البطاقة ☕</div>
-    </div>
-  </section>
+      <div class="panel">
+        <h2>سجل أختامي</h2>
+        <ul class="history" id="history"></ul>
+        <div class="empty" id="historyEmpty">ما عندك أختام بعد — أول قهوة تبدأ البطاقة ☕</div>
+      </div>
+    </section>
+    <div class="foot">بطاقتك محفوظة في جوالك هذا، افتح الرابط نفسه كل مرة تجينا فيها.</div>
+  </div>
 
-  <div class="foot">بطاقتك محفوظة في جوالك هذا، افتح الرابط نفسه كل مرة تجينا فيها.</div>
+  <!-- ===== بوابة الموظف ===== -->
+  <div id="viewStaff" class="hidden">
+    <section id="staffLogin" class="panel">
+      <h2>دخول الموظف</h2>
+      <p>حط رمز الموظف عشان تفتح بوابة الموظف.</p>
+      <label for="staffPin">رمز الموظف</label>
+      <input id="staffPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" dir="ltr">
+      <button id="staffLoginBtn">دخول</button>
+      <div class="msg" id="staffLoginMsg"></div>
+    </section>
+
+    <section id="staffPanel" class="hidden">
+      <div class="panel">
+        <h2>المسجلون</h2>
+        <div class="stats">
+          <div class="stat"><b id="staffTotal">0</b><span>كل المسجلين</span></div>
+          <div class="stat"><b id="staffToday">0</b><span>سجّلوا اليوم</span></div>
+          <div class="stat"><b id="staffReady">0</b><span>مكافآت جاهزة</span></div>
+          <div class="stat"><b id="staffCards">0</b><span>كروت مكتملة</span></div>
+        </div>
+        <label for="staffSearch">ابحث بالاسم أو الرقم</label>
+        <input id="staffSearch" placeholder="اكتب للبحث">
+        <div id="staffList"></div>
+        <div class="empty hidden" id="staffEmpty">ما فيه مسجلين بعد على هذا الجهاز.</div>
+        <div class="msg" id="staffMsg"></div>
+        <button id="staffLogout" class="ghost">تسجيل خروج</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== لوحة المدير ===== -->
+  <div id="viewManager" class="hidden">
+    <section id="managerLogin" class="panel">
+      <h2>دخول المدير</h2>
+      <p>حط رمز المدير عشان تفتح لوحة المدير.</p>
+      <label for="managerPin">رمز المدير</label>
+      <input id="managerPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" dir="ltr">
+      <button id="managerLoginBtn">دخول</button>
+      <div class="msg" id="managerLoginMsg"></div>
+    </section>
+
+    <section id="managerPanel" class="hidden">
+      <div class="panel">
+        <h2>المسجلون</h2>
+        <div class="stats">
+          <div class="stat"><b id="mgrTotal">0</b><span>كل المسجلين</span></div>
+          <div class="stat"><b id="mgrToday">0</b><span>دخلوا اليوم</span></div>
+          <div class="stat"><b id="mgrReady">0</b><span>مكافآت جاهزة</span></div>
+          <div class="stat"><b id="mgrStamps">0</b><span>مجموع الأختام</span></div>
+        </div>
+        <label for="mgrSearch">ابحث بالاسم أو الرقم</label>
+        <input id="mgrSearch" placeholder="اكتب للبحث">
+        <div id="mgrList"></div>
+        <div class="empty hidden" id="mgrEmpty">ما فيه مسجلين بعد على هذا الجهاز.</div>
+        <button id="managerLogout" class="ghost">تسجيل خروج</button>
+      </div>
+    </section>
+  </div>
 </div>
 <script>
-const KEY="cafe-loyalty-card-v1";
-// بصمة رمز الموظف (SHA-256) — الرمز نفسه ما هو مكتوب في الصفحة
-const STAFF_HASH="7db926c9ac2fbebe819694b1d7930d30e10a56000d5de40ffbf2b40c8d3fbfce";
+const REG_KEY="cafe-loyalty-registry-v1";
+const CUR_KEY="cafe-loyalty-current-v1";
+const OLD_KEY="cafe-loyalty-card-v1";
+// بصمة رمز الموظف/المدير (SHA-256) — الرمز نفسه ما هو مكتوب في الصفحة
+const STAFF_HASH="9cfc3099e52f8b317373c57ee166e11408ab50fcf301294081bbac6ea50aa2b8";
 const $=id=>document.getElementById(id);
-let card=null;
-try{card=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!card||typeof card.stamps!=="number")card=null;
-function save(){localStorage.setItem(KEY,JSON.stringify(card))}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr=()=>new Date().toLocaleDateString("ar-OM");
+const nowISO=()=>new Date().toISOString();
+
+function loadReg(){
+  let reg=null;
+  try{reg=JSON.parse(localStorage.getItem(REG_KEY))}catch(e){}
+  if(!reg||!Array.isArray(reg.customers))reg={customers:[]};
+  // ترحيل البطاقة القديمة المحفوظة على هذا الجهاز إلى السجل المشترك
+  try{
+    const old=JSON.parse(localStorage.getItem(OLD_KEY));
+    if(old&&old.phone&&!reg.customers.some(c=>c.phone===old.phone)){
+      reg.customers.push({name:old.name||"",phone:old.phone,member:old.member||("C-"+String(old.phone).slice(-4)),
+        stamps:typeof old.stamps==="number"?old.stamps:0,cards:1,totalStamps:typeof old.stamps==="number"?old.stamps:0,
+        rewards:0,joined:nowISO(),lastActive:nowISO(),history:Array.isArray(old.history)?old.history:[]});
+      localStorage.setItem(CUR_KEY,old.phone);
+    }
+  }catch(e){}
+  return reg;
+}
+let reg=loadReg();
+function saveReg(){localStorage.setItem(REG_KEY,JSON.stringify(reg))}
+saveReg();
+function me(){
+  const phone=localStorage.getItem(CUR_KEY);
+  return phone?reg.customers.find(c=>c.phone===phone)||null:null;
+}
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 let tries=0,lockUntil=0;
-async function checkPin(){
-  if(Date.now()<lockUntil){$("pinMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return false}
-  const ok=(await sha($("pin").value.trim()))===STAFF_HASH;
-  $("pin").value="";
-  if(!ok){tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0}$("pinMsg").textContent="الرمز غلط ❌";return false}
+async function checkPinValue(value){
+  if(Date.now()<lockUntil)return "locked";
+  const ok=(await sha(String(value).trim()))===STAFF_HASH;
+  if(!ok){tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0}return false}
   tries=0;return true;
 }
-function render(){
+function addStamp(c){
+  if(c.stamps>=6)return false;
+  c.stamps++;c.totalStamps=(c.totalStamps||0)+1;c.lastActive=nowISO();
+  c.history=c.history||[];
+  c.history.push({label:"ختم رقم "+c.stamps+" ☕",when:todayStr()});
+  saveReg();return true;
+}
+function redeem(c){
+  if(c.stamps<6)return false;
+  c.history=c.history||[];
+  c.history.push({label:"استبدال المكافأة 🎁",when:todayStr()});
+  c.rewards=(c.rewards||0)+1;c.cards=(c.cards||1)+1;c.stamps=0;c.lastActive=nowISO();
+  saveReg();return true;
+}
+const joinedToday=c=>new Date(c.joined).toLocaleDateString("ar-OM")===todayStr();
+const fmtDate=iso=>{try{return new Date(iso).toLocaleDateString("ar-OM")}catch(e){return ""}};
+
+/* ===== الزبون ===== */
+function renderCustomer(){
+  const card=me();
   $("join").classList.toggle("hidden",!!card);
   $("cardBox").classList.toggle("hidden",!card);
   if(!card)return;
-  $("memberLine").textContent=card.name+" • عضوية "+card.member;
+  $("memberLine").textContent=card.name+" • عضوية "+card.member+" • الكرت رقم "+(card.cards||1);
   $("stamps").innerHTML=Array.from({length:6},(_,i)=>'<div class="stamp'+(i<card.stamps?" on":"")+'">☕</div>').join("");
   const left=6-card.stamps;
   $("remain").textContent=left>0?("باقي لك "+left+(left===1?" ختم واحد":" أختام")+" على المكافأة"):"بطاقتك مكتملة 🎉";
@@ -125,31 +238,129 @@ function render(){
   $("redeemBtn").classList.toggle("hidden",card.stamps<6);
   const h=card.history||[];
   $("historyEmpty").classList.toggle("hidden",h.length>0);
-  $("history").innerHTML=h.slice().reverse().map(x=>"<li><span>"+x.label+"</span><span>"+x.when+"</span></li>").join("");
+  $("history").innerHTML=h.slice().reverse().map(x=>"<li><span>"+esc(x.label)+"</span><span>"+esc(x.when)+"</span></li>").join("");
 }
 $("joinBtn").onclick=()=>{
   const name=$("name").value.trim(),phone=$("phone").value.replace(/\D/g,"");
   if(name.length<2){$("joinMsg").textContent="اكتب اسمك أولًا";return}
   if(phone.length<8){$("joinMsg").textContent="اكتب رقم هاتف صحيح";return}
-  card={name,phone,member:"C-"+phone.slice(-4),stamps:0,history:[]};
-  save();render();
+  let c=reg.customers.find(x=>x.phone===phone);
+  if(!c){
+    c={name,phone,member:"C-"+phone.slice(-4),stamps:0,cards:1,totalStamps:0,rewards:0,joined:nowISO(),lastActive:nowISO(),history:[]};
+    reg.customers.push(c);
+  }else{c.name=name;c.lastActive=nowISO()}
+  saveReg();
+  localStorage.setItem(CUR_KEY,phone);
+  renderCustomer();
 };
 $("stampBtn").onclick=async()=>{
-  if(!card||card.stamps>=6)return;
-  if(!await checkPin())return;
-  card.stamps++;
-  card.history.push({label:"ختم رقم "+card.stamps+" ☕",when:new Date().toLocaleDateString("ar-OM")});
-  save();render();
+  const card=me();if(!card||card.stamps>=6)return;
+  const r=await checkPinValue($("pin").value);$("pin").value="";
+  if(r==="locked"){$("pinMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return}
+  if(!r){$("pinMsg").textContent="الرمز غلط ❌";return}
+  addStamp(card);renderCustomer();
   $("pinMsg").textContent=card.stamps>=6?"🎉 اكتملت البطاقة! المكافأة جاهزة":"تمت إضافة الختم ✅ باقي "+(6-card.stamps);
 };
 $("redeemBtn").onclick=async()=>{
-  if(!card||card.stamps<6)return;
-  if(!await checkPin())return;
-  card.history.push({label:"استبدال المكافأة 🎁",when:new Date().toLocaleDateString("ar-OM")});
-  card.stamps=0;save();render();
+  const card=me();if(!card||card.stamps<6)return;
+  const r=await checkPinValue($("pin").value);$("pin").value="";
+  if(r==="locked"){$("pinMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return}
+  if(!r){$("pinMsg").textContent="الرمز غلط ❌";return}
+  redeem(card);renderCustomer();
   $("pinMsg").textContent="تم الاستبدال ✅ بدأت بطاقة جديدة من صفر";
 };
-render();
+
+/* ===== الموظف ===== */
+function renderStaff(){
+  const list=reg.customers;
+  $("staffTotal").textContent=list.length;
+  $("staffToday").textContent=list.filter(joinedToday).length;
+  $("staffReady").textContent=list.filter(c=>c.stamps>=6).length;
+  $("staffCards").textContent=list.reduce((s,c)=>s+(c.rewards||0),0);
+  const q=$("staffSearch").value.trim();
+  const shown=list.filter(c=>!q||c.name.includes(q)||c.phone.includes(q));
+  $("staffEmpty").classList.toggle("hidden",shown.length>0);
+  $("staffList").innerHTML=shown.map(c=>
+    '<div class="person"><div><div class="who">'+esc(c.name)+' '+(c.stamps>=6?'<span class="badge">مكافأة جاهزة 🎁</span>':"")+'</div>'+
+    '<div class="meta">الكرت رقم '+(c.cards||1)+' • أختامه '+c.stamps+' من ٦ • مكافآته '+(c.rewards||0)+'</div></div>'+
+    (c.stamps>=6
+      ?'<button class="small" data-redeem="'+esc(c.phone)+'">استبدال</button>'
+      :'<button class="small" data-stamp="'+esc(c.phone)+'">+ ختم</button>')+
+    "</div>").join("");
+  $("staffList").querySelectorAll("[data-stamp]").forEach(b=>b.onclick=()=>{
+    const c=reg.customers.find(x=>x.phone===b.dataset.stamp);
+    if(c&&addStamp(c)){$("staffMsg").textContent="أضفت ختم لـ"+c.name+" ✅ أختامه الحين "+c.stamps+" من ٦";renderStaff()}
+  });
+  $("staffList").querySelectorAll("[data-redeem]").forEach(b=>b.onclick=()=>{
+    const c=reg.customers.find(x=>x.phone===b.dataset.redeem);
+    if(c&&redeem(c)){$("staffMsg").textContent="استبدلت مكافأة "+c.name+" 🎁 وبدأ كرت جديد";renderStaff()}
+  });
+}
+$("staffSearch").oninput=renderStaff;
+$("staffLoginBtn").onclick=async()=>{
+  const r=await checkPinValue($("staffPin").value);$("staffPin").value="";
+  if(r==="locked"){$("staffLoginMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return}
+  if(!r){$("staffLoginMsg").textContent="الرمز غلط ❌";return}
+  sessionStorage.setItem("cafe-staff-auth","1");
+  showView();
+};
+$("staffLogout").onclick=()=>{sessionStorage.removeItem("cafe-staff-auth");showView()};
+
+/* ===== المدير ===== */
+function renderManager(){
+  const list=reg.customers;
+  $("mgrTotal").textContent=list.length;
+  $("mgrToday").textContent=list.filter(joinedToday).length;
+  $("mgrReady").textContent=list.filter(c=>c.stamps>=6).length;
+  $("mgrStamps").textContent=list.reduce((s,c)=>s+(c.totalStamps||0),0);
+  const q=$("mgrSearch").value.trim();
+  const shown=list.filter(c=>!q||c.name.includes(q)||c.phone.includes(q));
+  $("mgrEmpty").classList.toggle("hidden",shown.length>0);
+  $("mgrList").innerHTML=shown.map(c=>
+    '<div class="person"><div><div class="who">'+esc(c.name)+' '+(c.stamps>=6?'<span class="badge">مكافأة جاهزة 🎁</span>':"")+'</div>'+
+    '<div class="meta"><span dir="ltr">'+esc(c.phone)+'</span> • سجّل '+fmtDate(c.joined)+'<br>'+
+    'الكرت رقم '+(c.cards||1)+' • أختامه '+c.stamps+' من ٦ • مجموع أختامه '+(c.totalStamps||0)+' • مكافآته '+(c.rewards||0)+'</div></div></div>').join("");
+}
+$("mgrSearch").oninput=renderManager;
+$("managerLoginBtn").onclick=async()=>{
+  const r=await checkPinValue($("managerPin").value);$("managerPin").value="";
+  if(r==="locked"){$("managerLoginMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return}
+  if(!r){$("managerLoginMsg").textContent="الرمز غلط ❌";return}
+  sessionStorage.setItem("cafe-manager-auth","1");
+  showView();
+};
+$("managerLogout").onclick=()=>{sessionStorage.removeItem("cafe-manager-auth");showView()};
+
+/* ===== التوجيه بالرابط: كل دور رابطه الخاص ===== */
+function showView(){
+  reg=loadReg();
+  const h=location.hash.replace("#","").toLowerCase();
+  const role=h==="staff"?"staff":h==="manager"?"manager":"customer";
+  $("viewCustomer").classList.toggle("hidden",role!=="customer");
+  $("viewStaff").classList.toggle("hidden",role!=="staff");
+  $("viewManager").classList.toggle("hidden",role!=="manager");
+  if(role==="staff"){
+    $("pageTitle").textContent="بوابة الموظف";
+    $("pageSub").textContent="المسجلون والأختام";
+    const authed=sessionStorage.getItem("cafe-staff-auth")==="1";
+    $("staffLogin").classList.toggle("hidden",authed);
+    $("staffPanel").classList.toggle("hidden",!authed);
+    if(authed)renderStaff();
+  }else if(role==="manager"){
+    $("pageTitle").textContent="لوحة المدير";
+    $("pageSub").textContent="كل المسجلين وكروتهم";
+    const authed=sessionStorage.getItem("cafe-manager-auth")==="1";
+    $("managerLogin").classList.toggle("hidden",authed);
+    $("managerPanel").classList.toggle("hidden",!authed);
+    if(authed)renderManager();
+  }else{
+    $("pageTitle").textContent="بطاقة الولاء";
+    $("pageSub").textContent="اجمع ٦ أختام واحصل على قهوة مجانية";
+    renderCustomer();
+  }
+}
+window.addEventListener("hashchange",showView);
+showView();
 </script>
 </body>
 </html>
