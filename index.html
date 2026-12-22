@@ -362,8 +362,9 @@ $("managerLogout").onclick=()=>{sessionStorage.removeItem("cafe-manager-auth");s
 /* ===== التوجيه بالرابط: كل دور رابطه الخاص ===== */
 function showView(){
   reg=loadReg();
+  const page=location.pathname.split("/").pop().toLowerCase();
   const h=location.hash.replace("#","").toLowerCase();
-  const role=h==="staff"?"staff":h==="manager"?"manager":"customer";
+  const role=page==="staff.html"?"staff":page==="manager.html"?"manager":page==="customer.html"?"customer":h==="staff"?"staff":h==="manager"?"manager":"customer";
   document.body.className="role-"+role;
   $("viewCustomer").classList.toggle("hidden",role!=="customer");
   $("viewStaff").classList.toggle("hidden",role!=="staff");
