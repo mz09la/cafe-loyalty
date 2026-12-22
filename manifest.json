@@ -1,0 +1,19 @@
+{
+  "name": "Mora Cafe — بطاقة الولاء",
+  "short_name": "Mora Cafe",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./customer.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12383D",
+  "theme_color": "#12383D",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
