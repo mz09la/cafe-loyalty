@@ -77,6 +77,13 @@ body.role-manager .stat b{color:#f2d06b}
 .my-card b{display:block;font-size:24px;font-weight:900;color:var(--green)}
 .my-card span{font-weight:800;color:#6d5138;font-size:13px}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12383D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mora Cafe">
+<link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 <div class="wrap">
@@ -138,6 +145,12 @@ body.role-manager .stat b{color:#f2d06b}
         <div class="empty" id="historyEmpty">ما عندك أختام بعد — أول قهوة تبدأ البطاقة ☕</div>
       </div>
     </section>
+<div class="panel" id="installPanel">
+<h2>📱 احفظ بطاقتك على شاشتك</h2>
+<p>ثبّتها مثل التطبيق وافتحها بضغطة، بدون ما تدور الرابط كل مرة.</p>
+<button id="installBtn" type="button">ثبّت البطاقة على الشاشة</button>
+<p id="installHint" style="margin-top:12px"></p>
+</div>
     <div class="foot">بطاقتك محفوظة في جوالك هذا، افتح الرابط نفسه كل مرة تجينا فيها.</div>
   </div>
 
@@ -388,9 +401,10 @@ $("managerLogout").onclick=()=>{sessionStorage.removeItem("cafe-manager-auth");s
 /* ===== التوجيه بالرابط: كل دور رابطه الخاص ===== */
 function showView(){
   reg=loadReg();
-  const page=location.pathname.split("/").pop().toLowerCase();
+  const segs=location.pathname.toLowerCase().split("/").filter(Boolean);
+  const page=segs.length?segs[segs.length-1]:"";
   const h=location.hash.replace("#","").toLowerCase();
-  const role=page==="staff.html"?"staff":page==="manager.html"?"manager":page==="customer.html"?"customer":h==="staff"?"staff":h==="manager"?"manager":"customer";
+  const role=(page==="staff.html"||page==="staff")?"staff":(page==="manager.html"||page==="manager")?"manager":page==="customer.html"?"customer":h==="staff"?"staff":h==="manager"?"manager":"customer";
   document.body.className="role-"+role;
   $("viewCustomer").classList.toggle("hidden",role!=="customer");
   $("viewStaff").classList.toggle("hidden",role!=="staff");
@@ -423,6 +437,21 @@ function showView(){
 }
 window.addEventListener("hashchange",showView);
 showView();
+</script>
+
+<script>
+(function(){
+ var deferred=null,btn=document.getElementById('installBtn'),hint=document.getElementById('installHint');
+ var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+ if(standalone){document.getElementById('installPanel').style.display='none';return;}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+ btn.addEventListener('click',async function(){
+   if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return;}
+   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+   hint.textContent=ios?'في آيفون: اضغط زر المشاركة ⬆️ تحت، ثم «إضافة إلى الشاشة الرئيسية».':'في أندرويد: اضغط ⋮ فوق، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+ });
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
 </script>
 </body>
 </html>
