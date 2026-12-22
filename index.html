@@ -57,11 +57,31 @@ button.small{width:auto;margin-top:0;padding:9px 16px;font-size:15px;border-radi
 .person .who{font-weight:900;color:#fff}
 .person .meta{font-weight:600;color:#d8cbb0;font-size:14px;line-height:1.7}
 .badge{display:inline-block;background:rgba(166,106,78,.25);border:1px solid rgba(166,106,78,.6);color:#ffd9a8;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+/* اختلاف واضح بين الأدوار */
+.role-stripe{height:10px;border-radius:999px;margin-bottom:18px;background:linear-gradient(90deg,var(--brown),#d08a63)}
+.role-icon{font-size:44px;line-height:1.1}
+body.role-staff{background:radial-gradient(120% 90% at 50% 0%,#7a3b12 0%,#4a2410 55%,#2b1408 100%)}
+body.role-staff .role-stripe{background:linear-gradient(90deg,#e07b39,#f4a259)}
+body.role-staff .brand .cafe-word{color:#f4a259}
+body.role-staff button{background:#c65d21}
+body.role-staff .panel{border-color:rgba(244,162,89,.45)}
+body.role-manager{background:radial-gradient(120% 90% at 50% 0%,#0d3b2e 0%,#07231b 55%,#03140f 100%)}
+body.role-manager .role-stripe{background:linear-gradient(90deg,#c9a227,#f2d06b)}
+body.role-manager .brand .cafe-word{color:#e8c766}
+body.role-manager .brand h1{color:#f2d06b}
+body.role-manager button{background:#a8861d}
+body.role-manager .panel{border-color:rgba(201,162,39,.5)}
+body.role-manager .stat b{color:#f2d06b}
+.my-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;position:relative}
+.my-card{background:rgba(18,56,61,.08);border:1.5px solid rgba(166,106,78,.45);border-radius:16px;padding:12px 6px;text-align:center}
+.my-card b{display:block;font-size:24px;font-weight:900;color:var(--green)}
+.my-card span{font-weight:800;color:#6d5138;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><div class="mora" dir="ltr">Mora</div><div class="cafe-word" dir="ltr">Cafe</div><h1 id="pageTitle">بطاقة الولاء</h1><p id="pageSub">اجمع ٦ أختام واحصل على قهوة مجانية</p></div>
+  <div class="role-stripe"></div>
+  <div class="brand"><div class="role-icon" id="roleIcon">☕</div><div class="mora" dir="ltr">Mora</div><div class="cafe-word" dir="ltr">Cafe</div><h1 id="pageTitle">بطاقة الولاء</h1><p id="pageSub">اجمع ٦ أختام واحصل على قهوة مجانية</p></div>
 
   <!-- ===== بطاقة الزبون ===== -->
   <div id="viewCustomer" class="hidden">
@@ -84,6 +104,11 @@ button.small{width:auto;margin-top:0;padding:9px 16px;font-size:15px;border-radi
         <div class="remain" id="remain"></div>
         <div class="reward">المكافأة عند إكمال البطاقة: قهوة مجانًا 🎁</div>
         <div class="done hidden" id="doneBox">🎉 مبروك! بطاقتك مكتملة ومكافأتك جاهزة عند الكاونتر</div>
+        <div class="my-cards">
+          <div class="my-card"><b id="myCurrentCard">١</b><span>كرتك الحالي</span></div>
+          <div class="my-card"><b id="myDoneCards">٠</b><span>كروت أكملتها</span></div>
+          <div class="my-card"><b id="myRewards">٠</b><span>مكافآت استبدلتها</span></div>
+        </div>
       </div>
 
       <div class="panel">
@@ -233,6 +258,9 @@ function renderCustomer(){
   $("stamps").innerHTML=Array.from({length:6},(_,i)=>'<div class="stamp'+(i<card.stamps?" on":"")+'">☕</div>').join("");
   const left=6-card.stamps;
   $("remain").textContent=left>0?("باقي لك "+left+(left===1?" ختم واحد":" أختام")+" على المكافأة"):"بطاقتك مكتملة 🎉";
+  $("myCurrentCard").textContent=(card.cards||1).toLocaleString("ar-EG");
+  $("myDoneCards").textContent=(card.rewards||0).toLocaleString("ar-EG");
+  $("myRewards").textContent=(card.rewards||0).toLocaleString("ar-EG");
   $("doneBox").classList.toggle("hidden",card.stamps<6);
   $("stampBtn").classList.toggle("hidden",card.stamps>=6);
   $("redeemBtn").classList.toggle("hidden",card.stamps<6);
@@ -336,12 +364,15 @@ function showView(){
   reg=loadReg();
   const h=location.hash.replace("#","").toLowerCase();
   const role=h==="staff"?"staff":h==="manager"?"manager":"customer";
+  document.body.className="role-"+role;
   $("viewCustomer").classList.toggle("hidden",role!=="customer");
   $("viewStaff").classList.toggle("hidden",role!=="staff");
   $("viewManager").classList.toggle("hidden",role!=="manager");
   if(role==="staff"){
     $("pageTitle").textContent="بوابة الموظف";
     $("pageSub").textContent="المسجلون والأختام";
+    $("roleIcon").textContent="🧑‍🍳";
+    document.title="Mora Cafe — بوابة الموظف";
     const authed=sessionStorage.getItem("cafe-staff-auth")==="1";
     $("staffLogin").classList.toggle("hidden",authed);
     $("staffPanel").classList.toggle("hidden",!authed);
@@ -349,6 +380,8 @@ function showView(){
   }else if(role==="manager"){
     $("pageTitle").textContent="لوحة المدير";
     $("pageSub").textContent="كل المسجلين وكروتهم";
+    $("roleIcon").textContent="👑";
+    document.title="Mora Cafe — لوحة المدير";
     const authed=sessionStorage.getItem("cafe-manager-auth")==="1";
     $("managerLogin").classList.toggle("hidden",authed);
     $("managerPanel").classList.toggle("hidden",!authed);
@@ -356,6 +389,8 @@ function showView(){
   }else{
     $("pageTitle").textContent="بطاقة الولاء";
     $("pageSub").textContent="اجمع ٦ أختام واحصل على قهوة مجانية";
+    $("roleIcon").textContent="☕";
+    document.title="Mora Cafe — بطاقة الولاء ☕";
     renderCustomer();
   }
 }
