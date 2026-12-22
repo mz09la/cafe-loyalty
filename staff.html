@@ -193,8 +193,9 @@ body.role-manager .stat b{color:#f2d06b}
 const REG_KEY="cafe-loyalty-registry-v1";
 const CUR_KEY="cafe-loyalty-current-v1";
 const OLD_KEY="cafe-loyalty-card-v1";
-// بصمة رمز الموظف/المدير (SHA-256) — الرمز نفسه ما هو مكتوب في الصفحة
-const STAFF_HASH="9cfc3099e52f8b317373c57ee166e11408ab50fcf301294081bbac6ea50aa2b8";
+// بصمتا رمز الموظف ورمز المدير (SHA-256) منفصلتان — الرمزان نفسيهما ما هما مكتوبين في الصفحة
+const STAFF_HASH="da2ab409e3aba646903b562a3345e2f8fff81667aaba3879a1155c38612e7ac9";
+const MANAGER_HASH="9cfc3099e52f8b317373c57ee166e11408ab50fcf301294081bbac6ea50aa2b8";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const todayStr=()=>new Date().toLocaleDateString("ar-OM");
@@ -225,9 +226,9 @@ function me(){
 }
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 let tries=0,lockUntil=0;
-async function checkPinValue(value){
+async function checkPinValue(value,hash){
   if(Date.now()<lockUntil)return "locked";
-  const ok=(await sha(String(value).trim()))===STAFF_HASH;
+  const ok=(await sha(String(value).trim()))===(hash||STAFF_HASH);
   if(!ok){tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0}return false}
   tries=0;return true;
 }
@@ -351,7 +352,7 @@ function renderManager(){
 }
 $("mgrSearch").oninput=renderManager;
 $("managerLoginBtn").onclick=async()=>{
-  const r=await checkPinValue($("managerPin").value);$("managerPin").value="";
+  const r=await checkPinValue($("managerPin").value,MANAGER_HASH);$("managerPin").value="";
   if(r==="locked"){$("managerLoginMsg").textContent="محاولات كثيرة، انتظر شوي وحاول مرة ثانية";return}
   if(!r){$("managerLoginMsg").textContent="الرمز غلط ❌";return}
   sessionStorage.setItem("cafe-manager-auth","1");
