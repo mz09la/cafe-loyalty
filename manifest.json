@@ -3,7 +3,7 @@
   "short_name": "Mora Cafe",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./customer.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#12383D",
